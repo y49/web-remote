@@ -1,8 +1,8 @@
 # docker compose up -d   → http://<host>:8080
 services:
   web-remote:
-    build: .
-    image: web-remote
+    image: ghcr.io/y49/web-remote:latest
+    # build: .            # build it yourself instead of pulling
     ports:
       - "8080:8080"
     environment:

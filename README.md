@@ -1,5 +1,7 @@
 # web-remote
 
+[![CI](https://github.com/y49/web-remote/actions/workflows/ci.yml/badge.svg)](https://github.com/y49/web-remote/actions/workflows/ci.yml)
+
 在浏览器里用自己的 UU 远程账号控制装了**官方被控端**的电脑。不用装控制端，公司电脑、平板、别人的电脑打开网页就能用。
 
 > **非官方项目**，与网易无关，也没有得到网易的认可或支持。本项目不运营任何公共实例，只提供自托管的代码。权利人如有异议请开 issue，我们会配合处理。
@@ -29,8 +31,10 @@
 ### Docker
 
 ```sh
-docker compose up -d        # 或：docker build -t web-remote . && docker run -d -p 8080:8080 web-remote
+docker run -d --name web-remote -p 8080:8080 --restart unless-stopped ghcr.io/y49/web-remote
 ```
+
+或者用仓库里的 `compose.yaml`：`docker compose up -d`。镜像支持 amd64 和 arm64；想自己构建就 `docker build -t web-remote .`。
 
 打开 `http://localhost:8080`，或者通过反向代理用 HTTPS 访问。反向代理要保留 `Host` 请求头（relay 只接受同源页面），否则把页面地址写进 `RELAY_ALLOW_ORIGINS`。
 
@@ -45,7 +49,7 @@ relay 的环境变量：
 
 ### Cloudflare Workers
 
-需要 Rust（带 `wasm32-unknown-unknown`）、[wasm-pack](https://github.com/drager/wasm-pack)、Node.js 和 pnpm。
+需要 Rust（带 `wasm32-unknown-unknown`）、[wasm-pack](https://github.com/rustwasm/wasm-pack)、Node.js 和 pnpm。
 
 ```sh
 cd web && pnpm install && pnpm wasm && pnpm build
