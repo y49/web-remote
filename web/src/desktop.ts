@@ -400,7 +400,7 @@ export class DesktopSession {
       lost: inbound?.packetsLost ?? 0, received: inbound?.packetsReceived ?? 0, bytes: inbound?.bytesReceived ?? 0, at: now };
     this.events.stats({
       width: inbound?.frameWidth ?? 0, height: inbound?.frameHeight ?? 0, fps: Math.round(inbound?.framesPerSecond ?? 0),
-      rtt: Math.round((pair?.currentRoundTripTime ?? 0) * 1000), lost: inbound?.packetsLost ?? 0,
+      rtt: Math.round((pair?.currentRoundTripTime ?? 0) * 1000), lost: Math.max(0, inbound?.packetsLost ?? 0),
       path: local ? `${local.candidateType}${local.relayProtocol ? "/" + local.relayProtocol : ""}` : "-",
       jitterMs: Math.round(jitterMs), decodeMs: Math.round(decodeMs * 10) / 10,
       lossPct: Math.round(lossPct * 10) / 10, mbps: Math.round(mbps * 10) / 10,

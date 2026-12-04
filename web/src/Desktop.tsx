@@ -449,7 +449,7 @@ export function Desktop(props: Open & { core: Core; onExit: () => void }) {
               <For each={screens()}>{(sc, i) => (
                 <button class="item" classList={{ current: sc.id === screen() }} onClick={() => pickScreen(sc.id)}>
                   <span class="check-slot">{sc.id === screen() ? <Check size={14} /> : null}</span>
-                  <span class="grow">{sc.name || `屏幕 ${i() + 1}`}{sc.primary ? <Star size={11} class="primary-star" /> : null}</span>
+                  <span class="grow screen-name" title={sc.name}>{sc.name || `屏幕 ${i() + 1}`}{sc.primary ? <Star size={11} class="primary-star" /> : null}</span>
                   <span class="mono muted">{sc.width}×{sc.height}</span>
                   <Show when={i() < 9}><Kbd keys={["Ctrl", "Alt", String(i() + 1)]} /></Show>
                 </button>
@@ -522,7 +522,7 @@ export function Desktop(props: Open & { core: Core; onExit: () => void }) {
         <div class="stats mono">
           <div><b>{s().width}×{s().height}</b> {s().fps}fps {s().mbps}Mbps</div>
           <div>rtt {s().rtt}ms · jitter {s().jitterMs}ms · decode {s().decodeMs}ms</div>
-          <div>loss {s().lossPct}% ({s().lost}) · {s().path}</div>
+          <div>loss {s().lossPct}%{s().lost > 0 ? ` (${s().lost})` : ""} · {s().path}</div>
         </div>
       )}</Show>
 
