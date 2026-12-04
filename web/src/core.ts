@@ -45,6 +45,7 @@ export function describeError(e: unknown): string {
     case "network": return "连不上转发服务（relay）";
     case "api":
       if (err.code === 2002) return "这台电脑正在被其他设备控制，请先在那边断开（错误码 2002）";
+      if (err.code === 900006) return "网易拒绝了来自境外的连接（错误码 900006）：relay 部署在境外（如香港、Cloudflare Workers），而账号没有\"国际连接\"权益。请把 relay 部署在中国大陆的网络里";
       if (err.code === 2007) return "网易提高了控制端最低版本要求（错误码 2007）。需要更新本项目，或在浏览器控制台执行 localStorage.setItem('wr.version', '新版本号') 后刷新";
       return err.msg ? `${err.msg}（代码 ${err.code}）` : `服务器返回错误（HTTP ${err.http}，代码 ${err.code}）`;
     case "malformed": return `服务器响应格式不对：${err.what}`;

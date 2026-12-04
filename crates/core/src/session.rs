@@ -137,6 +137,13 @@ pub struct Accepted {
 /// The `control` ack: `[["success", {...}]]` or `["success", {...}]`.
 pub fn parse_control_ack(app_control_id: &str, ack: &Value) -> Result<Accepted, ApiError> {
     let a = match ack.as_array() { Some(a) if a.len() == 1 && a[0].is_array() => a[0].as_array(), a => a }.ok_or_else(|| malformed("control ack"))?;
+    // Refusals come as ["fail", {"code": 900006, "msg": "international_connect_denied"}]. The message is
+    // kept only when it is a plain identifier (never free text that could echo anything sensitive).
+    if a.len() == 2 && a[0].as_str() == Some("fail") {
+        let code = a[1].get("code").and_then(Value::as_i64).unwrap_or(-1);
+        let msg = a[1].get("msg").and_then(Value::as_str).filter(|m| m.len() <= 64 && m.chars().all(|c| c.is_ascii_lowercase() || c == '_')).unwrap_or("");
+        return Err(ApiError::Api { http: 200, code, msg: msg.into() });
+    }
     if a.len() != 2 || a[0].as_str() != Some("success") || !a[1].is_object() { return Err(malformed("control refused")) }
     let r = &a[1];
     if r.get("app_control_id").and_then(Value::as_str).is_some_and(|v| v != app_control_id) { return Err(malformed("ack for another session")) }
@@ -322,6 +329,14 @@ mod tests {
         let b64 = base64::engine::general_purpose::STANDARD.encode(gz.finish().unwrap());
         assert_eq!(remote_event(&r, &json!(["soac", {"data":{"type":"answer","gzip_sdp":b64}}])).unwrap(), Remote::Answer { sdp: "v=0 answer".into() });
     }
+    #[test]
+    fn control_refusal_keeps_code_and_identifier_message() {
+        let e = parse_control_ack("a", &json!([["fail", {"code": 900006, "msg": "international_connect_denied"}]])).unwrap_err();
+        assert_eq!(e, ApiError::Api { http: 200, code: 900006, msg: "international_connect_denied".into() });
+        let e = parse_control_ack("a", &json!(["fail", {"code": 1, "msg": "token abc123 is bad"}])).unwrap_err();
+        assert_eq!(e, ApiError::Api { http: 200, code: 1, msg: String::new() });
+    }
+
 }
 
 #[cfg(test)]
