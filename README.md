@@ -12,34 +12,34 @@
 [![Docker](https://img.shields.io/badge/ghcr.io-web--remote-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/y49/web-remote/pkgs/container/web-remote)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)](#cloudflare-workers)
 
-[功能](#-功能) · [部署](#-部署) · [架构](#️-架构) · [开发](#️-开发) · [协议笔记](docs/protocol.md)
+[功能](#功能) · [部署](#部署) · [架构](#架构) · [开发](#开发) · [协议笔记](docs/protocol.md)
 
 </div>
 
 > [!IMPORTANT]
 > **非官方项目**，与网易无关，也没有得到网易的认可或支持。本项目不运营任何公共实例，只提供自托管的代码。权利人如有异议请开 issue，我们会配合处理。
 
-## ✨ 亮点
+## 亮点
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
-**🖥️ 浏览器就是控制端**
+**浏览器就是控制端**
 
 WebRTC 视频由浏览器硬解（H.264），延迟和官方客户端相当，最高可到被控端的原生分辨率（取决于账号权益）
 
 </td>
 <td width="33%" valign="top">
 
-**🦀 Rust + WASM 协议核心**
+**Rust + WASM 协议核心**
 
 登录、签名、信令、CONTROL 消息都在 WASM 里完成，服务端只是一个**无状态转发层**，不存任何数据
 
 </td>
 <td width="33%" valign="top">
 
-**📦 自托管，两种部署**
+**自托管，两种部署**
 
 Docker 镜像（amd64 / arm64，44 MB）适合 NAS 和服务器；Cloudflare Workers 一键部署，零运维
 
@@ -47,24 +47,24 @@ Docker 镜像（amd64 / arm64，44 MB）适合 NAS 和服务器；Cloudflare Wor
 </tr>
 </table>
 
-## 🧭 功能
+## 功能
 
-| | 功能 | 说明 |
-|:-:|---|---|
-| ✅ | 扫码登录 | UU 手机 App 扫码确认，浏览器注册成一台设备 |
-| ✅ | 设备列表 | 自己的和别人共享的设备，在线状态、画面预览 |
-| ✅ | 键盘鼠标 | Mac 键码、"Ctrl 当 Cmd"、组合键菜单、远端指针形状 |
-| ✅ | 画面 | 多显示器切换、画质和帧率、仅查看模式、连接统计 |
-| ✅ | 稳定性 | 断线自动重连、单标签页连接、卡顿检测 |
-| 🚧 | 剪贴板 | Mac 被控端用的协议版本还没做完 |
-| 🚧 | 触控 / 平板 | 计划中 |
-| — | 文件传输 | 暂不支持 |
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 扫码登录 | 已支持 | UU 手机 App 扫码确认，浏览器注册成一台设备 |
+| 设备列表 | 已支持 | 自己的和别人共享的设备，在线状态、画面预览 |
+| 键盘鼠标 | 已支持 | Mac 键码、"Ctrl 当 Cmd"、组合键菜单、远端指针形状 |
+| 画面 | 已支持 | 多显示器切换、画质和帧率、仅查看模式、连接统计 |
+| 稳定性 | 已支持 | 断线自动重连、单标签页连接、卡顿检测 |
+| 剪贴板 | 开发中 | Mac 被控端用的协议版本还没做完 |
+| 触控 / 平板 | 计划中 | |
+| 文件传输 | 暂不支持 | |
 
 **被控端**：主要在官方 Mac 被控端上测试；Windows 被控端能用，但测得少。
 
 **账号权益**：连接时把账号的权益清单原样交给被控端（和官方客户端一样），页面也按清单收窄可选的画质和帧率。**本项目不会绕过付费功能。**
 
-## 🚀 部署
+## 部署
 
 > [!WARNING]
 > - **必须用 HTTPS 访问**（`localhost` 除外）：页面用到的 `crypto.randomUUID`、Web Locks 只在安全上下文里可用。部署在 NAS 上时，请放在带证书的反向代理后面。
@@ -74,7 +74,7 @@ Docker 镜像（amd64 / arm64，44 MB）适合 NAS 和服务器；Cloudflare Wor
 |---|---|---|
 | [Docker](#docker) | NAS、家里或公司的服务器，国内线路 | 一条命令 |
 | [Cloudflare Workers](#cloudflare-workers) | 没有服务器，零运维 | 点一下按钮 |
-| [本地开发](#️-开发) | 改代码、调协议 | 见下文 |
+| [本地开发](#开发) | 改代码、调协议 | 见下文 |
 
 ### Docker
 
@@ -124,14 +124,14 @@ Worker 同时托管页面和 relay 路由，配置在根目录的 [`wrangler.jso
 
 </details>
 
-## 🏗️ 架构
+## 架构
 
 ```mermaid
 flowchart LR
-    B["🌐 浏览器<br/>页面 + WASM 协议核心"]
-    R["🔁 relay<br/>Docker 或 Cloudflare Worker"]
-    N["☁️ 网易云端<br/>接口 · 信令 · TURN"]
-    H["🖥️ 官方被控端<br/>Mac / Windows"]
+    B["浏览器<br/>页面 + WASM 协议核心"]
+    R["relay<br/>Docker 或 Cloudflare Worker"]
+    N["网易云端<br/>接口 · 信令 · TURN"]
+    H["官方被控端<br/>Mac / Windows"]
     B -- "HTTPS /api<br/>WebSocket /sig" --> R
     R --> N
     N <--> H
@@ -140,7 +140,7 @@ flowchart LR
 
 浏览器不能跨域调用网易的接口，也不能给 WebSocket 加 `X-NRD-AUTH` 请求头，relay 只替它做这两件事；画面和键鼠走 WebRTC，不经过 relay。relay 只允许连 `*.nie.163.com`，不会变成开放代理。连接流程和实测得到的协议细节见 [docs/protocol.md](docs/protocol.md)。
 
-## 🛠️ 开发
+## 开发
 
 ```sh
 rustup target add wasm32-unknown-unknown && cargo install wasm-pack
@@ -184,10 +184,10 @@ docs/          架构与协议笔记
 
 </details>
 
-## 🙏 致谢
+## 致谢
 
 协议研究来自 [uu-remote-linux](https://github.com/VallierDev/uu-remote-linux)（GPL-3.0-or-later）。本项目的很多协议细节、键码表和报文格式移植自它，对应文件的开头注明了来源。
 
-## 📄 许可证
+## 许可证
 
 [AGPL-3.0-only](LICENSE)。移植自 uu-remote-linux 的部分仍按 GPL-3.0-or-later 授权，见 [NOTICE](NOTICE)。
