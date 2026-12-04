@@ -41,7 +41,7 @@ WebRTC 视频由浏览器硬解（H.264），延迟和官方客户端相当，�
 
 **自托管，两种部署**
 
-Docker 镜像（amd64 / arm64，44 MB），部署在国内的 NAS 或服务器上；有国际连接权益的账号也可以用 Cloudflare Workers 一键部署
+Docker 镜像（amd64 / arm64，44 MB），部署在中国大陆的 NAS 或服务器上；有国际连接权益的账号也可以用 Cloudflare Workers 一键部署
 
 </td>
 </tr>
@@ -67,7 +67,7 @@ Docker 镜像（amd64 / arm64，44 MB），部署在国内的 NAS 或服务器�
 ## 部署
 
 > [!CAUTION]
-> **relay 必须部署在中国大陆的网络里**（国内服务器、家里的 NAS 等）。信令连接由 relay 发起，网易按它的出口 IP 判断：从境外 IP（包括香港、Cloudflare Workers）连接时，没有"国际连接"权益的账号会被拒绝（`international_connect_denied`），表现为页面能登录、能看到设备列表，但一连桌面就失败。画面和键鼠走浏览器和被控端之间的 WebRTC，不受 relay 位置影响。
+> **relay 必须部署在中国大陆的网络里**（中国大陆的云服务器、家里的 NAS 等）。信令连接由 relay 发起，网易按它的出口 IP 判断：从中国大陆以外的 IP（包括香港、Cloudflare Workers）连接时，没有"国际连接"权益的账号会被拒绝（`international_connect_denied`），表现为页面能登录、能看到设备列表，但一连桌面就失败。画面和键鼠走浏览器和被控端之间的 WebRTC，不受 relay 位置影响。
 
 > [!WARNING]
 > - **必须用 HTTPS 访问**（`localhost` 除外）：页面用到的 `crypto.randomUUID`、Web Locks 只在安全上下文里可用。部署在 NAS 上时，请放在带证书的反向代理后面。
@@ -75,8 +75,8 @@ Docker 镜像（amd64 / arm64，44 MB），部署在国内的 NAS 或服务器�
 
 | 方式 | 适合 | 上手 |
 |---|---|---|
-| [Docker](#docker) | 国内的服务器、家里或公司的 NAS（推荐） | 一条命令 |
-| [Cloudflare Workers](#cloudflare-workers) | 账号有"国际连接"权益，没有国内服务器 | 点一下按钮 |
+| [Docker](#docker) | 中国大陆的服务器、家里或公司的 NAS（推荐） | 一条命令 |
+| [Cloudflare Workers](#cloudflare-workers) | 账号有"国际连接"权益，没有中国大陆的服务器 | 点一下按钮 |
 | [本地开发](#开发) | 改代码、调协议 | 见下文 |
 
 ### Docker
@@ -87,7 +87,7 @@ docker run -d --name web-remote -p 8080:8080 --restart unless-stopped ghcr.io/y4
 
 也可以用仓库里的 [`compose.yaml`](compose.yaml)：`docker compose up -d`。想自己构建就 `docker build -t web-remote .`。
 
-启动后打开 `http://localhost:8080`，或者通过反向代理用 HTTPS 访问。国内云服务器用 80/443 端口时，域名需要 ICP 备案；没有备案可以换一个端口，或者放在家里的 NAS 上用内网穿透。反向代理要保留 `Host` 请求头（relay 只接受同源页面），否则把页面地址写进 `RELAY_ALLOW_ORIGINS`。
+启动后打开 `http://localhost:8080`，或者通过反向代理用 HTTPS 访问。中国大陆的云服务器用 80/443 端口时，域名需要 ICP 备案；没有备案可以换一个端口，或者放在家里的 NAS 上用内网穿透。反向代理要保留 `Host` 请求头（relay 只接受同源页面），否则把页面地址写进 `RELAY_ALLOW_ORIGINS`。
 
 <details>
 <summary><b>环境变量</b></summary>
@@ -104,7 +104,7 @@ docker run -d --name web-remote -p 8080:8080 --restart unless-stopped ghcr.io/y4
 ### Cloudflare Workers
 
 > [!IMPORTANT]
-> Workers 的出口在境外，**只有开通了"国际连接"权益的账号才能连上桌面**；免费账号会在连接时被拒绝（见上文）。
+> Workers 的出口在中国大陆以外，**只有开通了"国际连接"权益的账号才能连上桌面**；免费账号会在连接时被拒绝（见上文）。
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/y49/web-remote)
 

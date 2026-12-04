@@ -70,7 +70,7 @@
 
 清单的形状：`features.<名称>.periods = [{start_time, end_time, grant_type, limit}]`，限时授予（grant_type 2）排在前面，默认的一段没有起止时间。2026-12-01 起免费账号的限制包括：`screen_quality` 只有 `general`、`screen_refresh_rate` 只有 30、`multi_window` / `screen_super` / `second_screen` / `screen_wall` 关闭。
 
-**`international_connect`（国际连接）按 relay 的出口 IP 执行**（2026-12-04 实测）：relay 部署在香港时，登录、设备列表、`room/join`、权益接口都正常，但信令上的 `control` 被拒绝，ack 是 `["fail", {"code": 900006, "msg": "international_connect_denied"}]`；同一个镜像在国内出口下正常。所以没有这项权益的账号，relay 必须部署在中国大陆的网络里（Cloudflare Workers 的出口也在境外）。页面把这个错误显示为"服务器响应格式不对：control refused"。
+**`international_connect`（国际连接）按 relay 的出口 IP 执行**（2026-12-04 实测）：relay 部署在香港时，登录、设备列表、`room/join`、权益接口都正常，但信令上的 `control` 被拒绝，ack 是 `["fail", {"code": 900006, "msg": "international_connect_denied"}]`；同一个镜像从中国大陆的出口连接则正常。所以没有这项权益的账号，relay 必须部署在中国大陆的网络里（Cloudflare Workers 的出口也在中国大陆以外）。页面把这个错误显示为"服务器响应格式不对：control refused"。
 
 页面按清单收窄选项（`web/src/entitlements.ts`）：
 - **帧率**：只开放清单里的帧率，默认取最高一档。Mac 被控端也会执行这一限制
