@@ -1,0 +1,12 @@
+{
+  "name": "remote-smoke",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "smoke": "node smoke.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "25.19.0"
+  }
+}

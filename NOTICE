@@ -1,0 +1,12 @@
+web-remote
+Copyright (C) 2026 web-remote contributors
+Licensed under the GNU Affero General Public License, version 3 only (see LICENSE).
+
+The protocol work in crates/core is based on uu-remote-linux
+(https://github.com/VallierDev/uu-remote-linux), licensed under GPL-3.0-or-later.
+Code ported from it (key code tables, clipboard negotiation, wire formats; each file names its
+source in the header comment) remains under the terms of the GNU GPL version 3 or later; GPLv3
+section 13 permits combining it with this AGPL-3.0 work.
+
+web-remote is an unofficial client. It is not affiliated with, endorsed by or supported by
+NetEase. "UU远程" and related names are trademarks of their respective owners.

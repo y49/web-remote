@@ -1,0 +1,20 @@
+{
+  "name": "remote-web",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "wasm": "cd .. && wasm-pack build crates/core --target web --release --out-dir ../../web/src/core-pkg --no-pack -- --features wasm",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "lucide-solid": "1.80.0",
+    "solid-js": "1.9.20"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vite-plugin-solid": "2.11.17"
+  }
+}
