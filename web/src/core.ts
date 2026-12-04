@@ -23,14 +23,19 @@ export function relaySocketUrl(): string {
   const base = RELAY ? new URL(RELAY) : new URL(location.href);
   return `${base.protocol === "https:" ? "wss:" : "ws:"}//${base.host}/sig`;
 }
-/** Debug line: console, plus the relay's output when it runs with RELAY_DEBUG=1 (local development). */
+/** Debug line: console, plus the relay's output when it runs with RELAY_DEBUG=1 (local development).
+ *  Other relays (deployed instances, the Worker) have no /debug-log: stop forwarding after the first refusal. */
 const debugQueue: string[] = [];
+let debugSink = true;
 export function dlog(...parts: unknown[]) {
   console.log(...parts);
+  if (!debugSink) return;
   debugQueue.push(parts.map((p) => (typeof p === "string" ? p : JSON.stringify(p))).join(" "));
   if (debugQueue.length === 1) setTimeout(() => {
     const body = debugQueue.splice(0).join("\n");
-    fetch(RELAY + "/debug-log", { method: "POST", body, keepalive: true }).catch(() => {});
+    fetch(RELAY + "/debug-log", { method: "POST", body, keepalive: true })
+      .then((r) => { if (!r.ok) { debugSink = false; debugQueue.length = 0; } })
+      .catch(() => { debugSink = false; debugQueue.length = 0; });
   }, 300);
 }
 export const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
