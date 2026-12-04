@@ -49,14 +49,18 @@ relay 的环境变量：
 
 ### Cloudflare Workers
 
-需要 Rust（带 `wasm32-unknown-unknown`）、[wasm-pack](https://github.com/rustwasm/wasm-pack)、Node.js 和 pnpm。
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/y49/web-remote)
+
+点按钮后，Cloudflare 会把本仓库复制一份到你的 GitHub 账号，再构建、部署成一个 Worker（免费套餐一般够用），完成后用 `https://<名字>.<你的子域>.workers.dev` 访问。构建要先装 Rust 编译协议核心，第一次需要几分钟。之后想更新，在你的那份仓库里同步本仓库的改动，Cloudflare 会自动重新部署。
+
+手动部署（需要 Node.js 和 pnpm；没有 Rust 和 wasm-pack 时构建脚本会自动安装）：
 
 ```sh
-cd web && pnpm install && pnpm wasm && pnpm build
-cd ../worker && pnpm install && pnpm exec wrangler login && pnpm deploy
+pnpm install && pnpm run build     # 页面 → web/dist
+pnpm exec wrangler login && pnpm run deploy
 ```
 
-Worker 同时托管页面（`web/dist`）和 relay 路由，配置在 `worker/wrangler.jsonc`。注意 Workers 的出口 IP 在网易看来可能是境外地址，信令和中继的线路可能不如国内服务器。
+Worker 同时托管页面和 relay 路由，配置在根目录的 `wrangler.jsonc`。注意 Workers 的出口 IP 在网易看来可能是境外地址，信令和中继的线路可能不如国内服务器。
 
 ## 开发
 
@@ -67,7 +71,7 @@ cargo run -p remote-relay                # relay：127.0.0.1:8080
 cd web && pnpm dev                       # 页面：Vite 开发服务器，/api 转发到 relay
 ```
 
-- 测试：`cargo test`、`cd worker && pnpm test`
+- 测试：`cargo test`；Worker：`pnpm install && pnpm check && pnpm test`（根目录）
 - `?debug=1`：在控制台打印协议日志；relay 加 `RELAY_DEBUG=1` 时页面日志也会打印到 relay 输出
 - 冒烟测试（无头 Chrome、仅查看，不发送键鼠）：`cd tools/smoke && pnpm install && node smoke.mjs <设备 ID> --page http://127.0.0.1:8080`。需要一份身份文件（`WR_IDENTITY`，默认 uu-remote-linux 的 `~/.config/uuremote/config.json`）和 Chrome（`CHROME`）。改动协议行为前先跑一遍
 
@@ -76,7 +80,8 @@ cd web && pnpm dev                       # 页面：Vite 开发服务器，/api 
 ```
 crates/core/   协议核心（sans-IO），wasm-bindgen 导出给页面
 crates/relay/  relay（axum），Docker 镜像用它
-worker/        Cloudflare Worker 版 relay
+worker/        Cloudflare Worker 版 relay（配置在根目录 wrangler.jsonc）
+scripts/       构建脚本（Cloudflare 部署用）
 web/           页面（TypeScript + Solid + Vite）
 tools/smoke/   对真实被控端的冒烟测试
 docs/          架构与协议笔记

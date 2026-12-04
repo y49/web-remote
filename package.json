@@ -1,0 +1,26 @@
+{
+  "name": "web-remote",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "description": "Cloudflare Worker deployment: the relay (worker/) plus the page (web/) as static assets.",
+  "scripts": {
+    "build": "sh scripts/build-page.sh",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "check": "tsc -p worker",
+    "test": "node --test --experimental-strip-types worker/src/rules.test.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "typescript": "5.9.3",
+    "wrangler": "^4.50.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "API_BASE": { "description": "UU API base, must be `https://*.nie.163.com`. Keep the default." },
+      "ALLOW_ORIGINS": { "description": "Extra page origins allowed to use this relay, comma separated. Leave empty when the page is served by this Worker (the usual case)." }
+    }
+  }
+}

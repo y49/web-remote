@@ -1,0 +1,18 @@
+// Cloudflare Worker: the relay (worker/src) plus the page (web/dist) as static assets.
+// `pnpm run build` builds the page (installs Rust and wasm-pack when missing), then `pnpm run deploy`.
+{
+  "name": "web-remote",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "web/dist",
+    "binding": "ASSETS",
+    // The relay routes must reach the Worker even if a file of that name existed.
+    "run_worker_first": ["/api/*", "/sig"]
+  },
+  "vars": {
+    "API_BASE": "https://api.nrd.nie.163.com",
+    "ALLOW_ORIGINS": ""
+  },
+  "observability": { "enabled": false }
+}

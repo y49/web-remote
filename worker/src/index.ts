@@ -129,8 +129,10 @@ function relay(browser: WebSocket) {
     console.log(`SIG ${host} -> open`);
     ws.addEventListener("message", (ev) => { down++; try { browser.send(ev.data); } catch { fail("browser gone"); } });
     ws.addEventListener("close", (ev) => {
+      if (closed) return; // the page closed first (logged there)
+      closed = true;
       console.log(`SIG ${host} -> closed (frames up ${up}, down ${down})`);
-      if (!closed) { closed = true; try { browser.close(1000, ev.reason.slice(0, 120)); } catch {} }
+      try { browser.close(1000, ev.reason.slice(0, 120)); } catch {}
     });
     ws.addEventListener("error", () => fail("upstream error"));
     for (const m of pending.splice(0)) ws.send(m);

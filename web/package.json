@@ -3,6 +3,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "wasm": "cd .. && wasm-pack build crates/core --target web --release --out-dir ../../web/src/core-pkg --no-pack -- --features wasm",
     "dev": "vite",
