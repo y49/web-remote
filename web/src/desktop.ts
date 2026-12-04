@@ -376,14 +376,23 @@ export class DesktopSession {
     let pair: RTCIceCandidatePairStats | undefined, inbound: any;
     const mainMid = this.videos[0]?.mid;
     const tracks: { index: number; width: number; height: number; decoded: number }[] = [];
+    // The pair in use: the transport's selectedCandidatePairId (standard); otherwise a nominated
+    // succeeded pair; otherwise the succeeded pair carrying the most data. `nominated` alone is not
+    // reliable: it was missing in a live session (stats showed rtt 0 and path "-").
+    let selectedId: string | undefined, busiest: RTCIceCandidatePairStats | undefined;
     report.forEach((s) => {
-      if (s.type === "candidate-pair" && s.nominated && s.state === "succeeded") pair = s;
+      if (s.type === "transport" && s.selectedCandidatePairId) selectedId = s.selectedCandidatePairId;
+      if (s.type === "candidate-pair" && s.state === "succeeded") {
+        if (s.nominated) pair = s;
+        if (!busiest || (s.bytesReceived ?? 0) > (busiest.bytesReceived ?? 0)) busiest = s;
+      }
       if (s.type === "inbound-rtp" && s.kind === "video") {
         const index = this.videos.findIndex((v) => v.mid === s.mid);
         tracks.push({ index, width: s.frameWidth ?? 0, height: s.frameHeight ?? 0, decoded: s.framesDecoded ?? 0 });
         if (s.mid === (this.videos[this.shown]?.mid ?? mainMid) || !inbound) inbound = s;
       }
     });
+    pair = (selectedId ? report.get(selectedId) : undefined) ?? pair ?? busiest;
     this.events.tracks?.(tracks);
     this.followLiveTrack(tracks);
     const local = pair ? report.get(pair.localCandidateId) : undefined;
